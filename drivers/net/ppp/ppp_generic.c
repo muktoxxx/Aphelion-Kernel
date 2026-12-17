@@ -1261,6 +1261,12 @@ static int ppp_dev_configure(struct net *src_net, struct net_device *dev,
 		err = -ENOMEM;
 		goto err1;
 	}
+	/* 6.1 core does not allocate tstats; the driver owns it. */
+	dev->tstats = netdev_alloc_pcpu_stats(struct pcpu_sw_netstats);
+	if (!dev->tstats) {
+		err = -ENOMEM;
+		goto err2;
+	}
 	for_each_possible_cpu(cpu)
 		(*per_cpu_ptr(ppp->xmit_recursion, cpu)) = 0;
 
@@ -1275,11 +1281,14 @@ static int ppp_dev_configure(struct net *src_net, struct net_device *dev,
 
 	err = ppp_unit_register(ppp, conf->unit, conf->ifname_is_set);
 	if (err < 0)
-		goto err2;
+		goto err3;
 
 	conf->file->private_data = &ppp->file;
 
 	return 0;
+err3:
+	free_percpu(dev->tstats);
+	dev->tstats = NULL;
 err2:
 	free_percpu(ppp->xmit_recursion);
 err1:
@@ -1580,6 +1589,8 @@ static void ppp_dev_priv_destructor(struct net_device *dev)
 	struct ppp *ppp;
 
 	ppp = netdev_priv(dev);
+	free_percpu(dev->tstats);
+	dev->tstats = NULL;
 	if (refcount_dec_and_test(&ppp->file.refcnt))
 		ppp_destroy_interface(ppp);
 }
@@ -1632,7 +1643,6 @@ static void ppp_setup(struct net_device *dev)
 	dev->type = ARPHRD_PPP;
 	dev->flags = IFF_POINTOPOINT | IFF_NOARP | IFF_MULTICAST;
 	dev->priv_destructor = ppp_dev_priv_destructor;
-	dev->pcpu_stat_type = NETDEV_PCPU_STAT_TSTATS;
 	dev->features = NETIF_F_SG | NETIF_F_FRAGLIST;
 	dev->hw_features = dev->features;
 	netif_keep_dst(dev);
