@@ -1,0 +1,6 @@
+id=aphelion_profiles
+name=Aphelion Profiles
+version=v1.0
+versionCode=1
+author=muktoxxx
+description=Battery/Balanced/Performance/Gaming runtime profiles (Spectrum 2/0/1/3). Action button cycles profile. Thermal throttling never disabled.
