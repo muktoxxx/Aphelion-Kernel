@@ -81,7 +81,7 @@ apply() {
   profile="$1"
   case "$profile" in
     battery|2)
-      apply_sched 256 1
+      apply_sched 384 1
       apply_cpu schedutil 20000 1000 70 10
       apply_gpu 60 10
       apply_io "kyber mq-deadline bfq none"
@@ -96,7 +96,7 @@ apply() {
       apply_sched 768 4
       apply_cpu schedutil 0 20000 100 30
       apply_gpu 100 30
-      apply_io "mq-deadline none bfq"
+      apply_io "adios mq-deadline none bfq"
       refresh=120 ;;
     gaming|3)
       hot=$(hottest_mc)
@@ -108,7 +108,7 @@ apply() {
       apply_sched 896 4
       apply_cpu schedutil 0 50000 100 50
       apply_gpu 100 50
-      apply_io "none mq-deadline"
+      apply_io "adios none mq-deadline"
       refresh=120 ;;
     *) log "usage: $0 battery|balanced|performance|gaming|status|cycle"; return 2 ;;
   esac

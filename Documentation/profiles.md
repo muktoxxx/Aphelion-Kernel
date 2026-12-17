@@ -7,10 +7,10 @@ profiles only use public sysfs/sysctl surfaces those drivers already expose.
 
 | Profile | Spectrum | RT uclamp | PELT | CPU max/min | GPU max/min | I/O | Refresh |
 |---|---|---|---|---|---|---|---|
-| Battery | 2 | 256 | x1 | 70% / 10% | 60% / 10% | kyber | 90Hz |
+| Battery | 2 | 384 | x1 | 70% / 10% | 60% / 10% | kyber | 90Hz |
 | Balanced (default) | 0 | 512 | x2 | 100% / 10% | 100% / 10% | bfq | 120Hz |
-| Performance | 1 | 768 | x4 | 100% / 30% | 100% / 30% | mq-deadline | 120Hz |
-| Gaming | 3 | 896 | x4 | 100% / 50% | 100% / 50% | none | 120Hz |
+| Performance | 1 | 768 | x4 | 100% / 30% | 100% / 30% | adios | 120Hz |
+| Gaming | 3 | 896 | x4 | 100% / 50% | 100% / 50% | adios | 120Hz |
 
 All profiles use schedutil (rate limits differ). The prime-pin guard keeps
 `scaling_min_freq` strictly below max in every profile — the OneUI power HAL
@@ -43,3 +43,13 @@ from it; this profile system is original.
 
 A/B per profile, same workload: frame jank p99, app launch, idle drain mA,
 SOT, skin/SoC temps, prime freq residency. No benchmark, no claim.
+
+## Experimental config (aphelion-experimental only)
+
+- zram default lz4 (was lzo-rle), MGLRU enabled, ThinLTO already on.
+- SCHED_DEBUG off, KFENCE sample interval 0 (debug tax off; BTF kept for vendor/BPF).
+- SUSPEND_SKIP_SYNC on for standby A/B; freezer, lazy RCU, power-efficient WQ already on.
+- ADIOS is opt-in via Performance/Gaming profiles only; Balanced stays bfq, Battery kyber. BORE stays on.
+- KMI gate: `scripts/kmi_gate.sh` config invariants + optional symvers CRC drift vs stock baseline. Existing CI validate_kmi.py remains authority.
+- ARMv9 -march tuning deferred: Makefile-level, instruction/KMI risk, needs separate A/B vs Clang17 baseline.
+- Battery RT uclamp 384 (OneUI-tuned value), Balanced 512/PELT2.
