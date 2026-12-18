@@ -20,7 +20,7 @@ need 'CONFIG_SCHED_BORE=y'
 need 'CONFIG_MQ_IOSCHED_ADIOS=y'
 need 'CONFIG_RCU_LAZY=y'
 need 'CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y'
-ban  'CONFIG_SCHED_DEBUG=y'
+need 'CONFIG_SCHED_DEBUG=y' # baseline v1.8.0 CRCs were generated with it; toggling resizes sched state
 ban  'CONFIG_SLUB_DEBUG=y'
 ban  'CONFIG_ZERO_CALL_USED_REGS=y'
 if [ "${1:-}" ] && [ -f "$1" ] && [ -f Module.symvers ]; then
